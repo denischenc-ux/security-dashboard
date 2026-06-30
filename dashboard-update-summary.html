@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPAM Physical Security Dashboard — Update Summary</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #f5f6fa;
+  }
+
+  /* ── Print ──────────────────────────────────────────── */
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    .page-wrap { max-width: 100%; padding: 0; }
+    .cover { page-break-after: always; }
+    .section { page-break-inside: avoid; }
+    .no-print { display: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+
+  /* ── Layout ─────────────────────────────────────────── */
+  .page-wrap { max-width: 1050px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* ── Cover ──────────────────────────────────────────── */
+  .cover {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 60%, #1a0a00 100%);
+    border-radius: 12px;
+    padding: 56px 48px 48px;
+    margin-bottom: 40px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,109,0,0.08);
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,109,0,0.18);
+    color: #ff8c38;
+    border: 1px solid rgba(255,109,0,0.35);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .cover h2 { font-size: 15px; font-weight: 400; color: #94a3b8; margin-bottom: 28px; }
+  .cover-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 20px; margin-top: 4px;
+  }
+  .cover-meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .cover-meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: #64748b; }
+  .cover-meta-value { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+
+  /* ── TOC ────────────────────────────────────────────── */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ff6d00;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+  }
+  .toc h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: #64748b; margin-bottom: 12px; }
+  .toc ol { padding-left: 18px; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: #ff6d00; text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ── Section ────────────────────────────────────────── */
+  .section { margin-bottom: 44px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #ff6d00;
+  }
+  .section-number {
+    background: #ff6d00;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+  .section-desc { font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.7; }
+
+  /* ── Tables ─────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+  }
+  thead tr { background: #1a1d27; color: #f0f4ff; }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11.5px;
+    letter-spacing: 0.3px;
+  }
+  tbody tr { border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafbff; }
+  tbody td { padding: 9px 14px; vertical-align: top; color: #334155; }
+  .col-prev { background: #fff8f0; }
+  .col-curr { background: #f0fdf4; }
+
+  /* ── Pills / badges ─────────────────────────────────── */
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-new  { background: #dcfce7; color: #166534; }
+  .pill-changed { background: #fef3c7; color: #92400e; }
+  .pill-removed { background: #fee2e2; color: #991b1b; }
+  .pill-planned { background: #ede9fe; color: #5b21b6; }
+  .pill-high { background: #fee2e2; color: #991b1b; }
+  .pill-med  { background: #fef3c7; color: #92400e; }
+  .pill-low  { background: #f1f5f9; color: #475569; }
+
+  /* ── Feature list ───────────────────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .feature-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .feature-card-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feature-card-body { font-size: 12px; color: #64748b; line-height: 1.55; }
+
+  /* ── Callout ────────────────────────────────────────── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .callout-info  { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e3a5f; }
+  .callout-warn  { background: #fffbeb; border-left: 4px solid #f59e0b; color: #78350f; }
+  .callout-key   { background: #fdf2f8; border-left: 4px solid #ff6d00; color: #7c2d12; }
+  .callout strong { font-weight: 700; }
+
+  /* ── Footer ─────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+    margin-top: 40px;
+  }
+
+  /* ── Print button ───────────────────────────────────── */
+  .print-btn {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: #ff6d00;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255,109,0,0.4);
+    transition: background 0.15s;
+  }
+  .print-btn:hover { background: #e06000; }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── Cover ─────────────────────────────────────────── -->
+  <div class="cover">
+    <div class="cover-badge">Initiative Update — Audit Readiness Framework</div>
+    <h1>EPAM Physical Security Dashboard</h1>
+    <h2>Update Summary — Previous Version vs Current Version</h2>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="cover-meta-label">Previous Version</span>
+        <span class="cover-meta-value">May 2026 — Initial Demo</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-label">Current Version</span>
+        <span class="cover-meta-value">June 2026 — v1.4 (Audit Readiness)</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-label">Stack</span>
+        <span class="cover-meta-value">React 19 + Vite 8 · In-browser SPA</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-label">Offices Covered</span>
+        <span class="cover-meta-value">141 EPAM locations · 51+ countries</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOC ───────────────────────────────────────────── -->
+  <div class="toc no-print">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#s1">Scope &amp; Coverage Changes</a></li>
+      <li><a href="#s2">New Features Added (June 2026)</a></li>
+      <li><a href="#s3">Removed / Replaced Components</a></li>
+      <li><a href="#s4">Data Layer Changes</a></li>
+      <li><a href="#s5">Planned for Future Implementation</a></li>
+      <li><a href="#s6">Key Message for Management</a></li>
+    </ol>
+  </div>
+
+  <div class="callout callout-key">
+    <strong>Purpose of this document:</strong> This summary covers what was changed between the initial prototype and the current June 2026 release, why each change was made, and what is planned next. It is intended for initiative team members conducting the review and for presenting to admin management.
+  </div>
+
+  <!-- ── Section 1 ──────────────────────────────────────── -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div class="section-title">Scope &amp; Coverage Changes</div>
+    </div>
+    <p class="section-desc">The dashboard has been reoriented from a generic facility monitoring prototype into a purpose-built <strong>physical security audit readiness tool</strong>. The changes below reflect that shift.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">Area</th>
+          <th style="width:28%" class="col-prev">Previous (May 2026)</th>
+          <th style="width:28%" class="col-curr">Current (June 2026)</th>
+          <th style="width:26%">Why Changed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Office locations</strong></td>
+          <td class="col-prev">8 placeholder sites<br><small style="color:#94a3b8">Warsaw, Krakow, Kyiv, Wroclaw, Bucharest, Amsterdam, London, Singapore</small></td>
+          <td class="col-curr"><strong>141 real EPAM offices</strong> across 51+ countries — with full addresses, timezones, and office class ratings (Class 1 / 2 / 3)</td>
+          <td>Replaced prototype data with the actual EPAM global estate so the tool is usable for real audit planning immediately</td>
+        </tr>
+        <tr>
+          <td><strong>Dashboard sections</strong></td>
+          <td class="col-prev">5 generic sections:<br>System Status, Maintenance, Alerts, Visitors, Reports</td>
+          <td class="col-curr"><strong>9 purpose-built sections:</strong><br>Overview, My Tasks, Controls, Evidence, Tours, Portfolio, Alerts, Reports, Office Profile</td>
+          <td>Redesigned around the actual audit workflow — what a Local Security Coordinator does before, during, and after an audit</td>
+        </tr>
+        <tr>
+          <td><strong>Control framework</strong></td>
+          <td class="col-prev">None</td>
+          <td class="col-curr"><strong>85 controls</strong> from <em>Revised_Control_Library.xlsx</em> across 8 security domains — with class applicability, frequency, and scope per control</td>
+          <td>The control library is the backbone of the audit framework; without it the tool has no structured checklist to work against</td>
+        </tr>
+        <tr>
+          <td><strong>Role-based views</strong></td>
+          <td class="col-prev">Single view, no role concept</td>
+          <td class="col-curr"><strong>Three roles:</strong> Member (field coordinator), Manager (portfolio view), Both — each shows a filtered set of tabs</td>
+          <td>A Local Security Coordinator and a Regional Manager need different information and should not be overwhelmed by tabs irrelevant to their function</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Section 2 ──────────────────────────────────────── -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div class="section-title">New Features Added (June 2026)</div>
+    </div>
+    <p class="section-desc">All features below are fully implemented and available in the current demo build.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Feature</th>
+          <th style="width:38%">What It Does</th>
+          <th style="width:10%">Status</th>
+          <th style="width:30%">Why It Was Added</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Controls section</strong></td>
+          <td>Per-control evidence panel: status picker (Compliant / Non-Compliant / Partial / N/A Confirmed), notes, reviewer name, timestamp</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Auditors need a structured place to record compliance evidence against each of the 85 controls</td>
+        </tr>
+        <tr>
+          <td><strong>Applicability engine</strong></td>
+          <td>Automatically resolves which controls apply to an office based on its class and profile — marks AACS controls N/A if no AACS installed, etc.</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Removes noise for coordinators — they only see controls relevant to their office configuration</td>
+        </tr>
+        <tr>
+          <td><strong>Evidence file attachments</strong></td>
+          <td>Attach any file to a control; images ≤ 512 KB stored as inline previews; larger files stored by filename only</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Auditors need to attach photos, certificates, and scanned documents as physical proof</td>
+        </tr>
+        <tr>
+          <td><strong>Bulk CSV evidence import</strong></td>
+          <td>Upload a CSV in Controls → preview rows → apply to multiple controls at once; compatible with the CSV export format</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Avoids manual re-entry when evidence already exists in a spreadsheet</td>
+        </tr>
+        <tr>
+          <td><strong>Evidence expiry tracking</strong></td>
+          <td>Each evidence record carries an expiry date based on the control's review frequency; expired / expiring controls flagged in orange / red</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Ensures evidence stays current — a control evidenced 13 months ago against an annual-review requirement is no longer valid</td>
+        </tr>
+        <tr>
+          <td><strong>AI Evidence section</strong></td>
+          <td>Upload documents (DOCX, PDF, images); AI extracts structured evidence fields and maps them to controls automatically</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Reduces manual effort — coordinator uploads an existing report and the AI populates control statuses</td>
+        </tr>
+        <tr>
+          <td><strong>Controls → AI deep-link</strong></td>
+          <td>"Analyze with AI →" button in each control's evidence panel navigates directly to the Evidence section</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Fast path from an identified gap to AI-assisted resolution</td>
+        </tr>
+        <tr>
+          <td><strong>Office Tour section</strong></td>
+          <td>Record tours with a 7-phase, 39-item guided walkthrough checklist; auto-applies evidence to relevant controls on completion</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Office tours are a primary audit activity; linking them directly to controls closes the gap between field observation and audit record</td>
+        </tr>
+        <tr>
+          <td><strong>Portfolio section</strong></td>
+          <td>Table of all 141 offices with readiness %, mandatory controls evidenced, tour status, next audit date; sortable and searchable</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Regional / global managers need a single view of all offices to identify at-risk locations</td>
+        </tr>
+        <tr>
+          <td><strong>Portfolio CSV export</strong></td>
+          <td>Exports the full 141-office summary table as a downloadable CSV</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Enables reporting to leadership without requiring dashboard access</td>
+        </tr>
+        <tr>
+          <td><strong>Office Profile section</strong></td>
+          <td>Per-office configuration: office class, AACS / CCTV / IDS ownership, mechanical keys, generator, protected areas, staff count</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Applicability of controls varies by office setup — the profile drives automatic N/A resolution</td>
+        </tr>
+        <tr>
+          <td><strong>My Tasks section</strong></td>
+          <td>Auto-generated task list: overdue controls, expiring evidence, tour due, upcoming audits — plus user-created custom reminders</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Single actionable to-do list so coordinators know exactly what to act on without cross-referencing multiple sections</td>
+        </tr>
+        <tr>
+          <td><strong>Custom reminders</strong></td>
+          <td>"+ Add Reminder" form per office: label, due date, category (General / Evidence / Tour / Setup), notes; priority-coded, session-persisted</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Coordinators needed a way to record office-specific follow-ups not covered by the automatic task engine</td>
+        </tr>
+        <tr>
+          <td><strong>DOCX export</strong></td>
+          <td>Generates a full assessment report: cover page, applicable checklist sections with evidence status, tour records appendix, open alerts appendix</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Delivers the artifact auditors actually request — a structured Word document ready for submission</td>
+        </tr>
+        <tr>
+          <td><strong>CSV export (single office)</strong></td>
+          <td>Exports all 85 controls with evidence status, notes, file references, and expiry dates for one office</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Provides a flat spreadsheet for audit handover or record-keeping systems</td>
+        </tr>
+        <tr>
+          <td><strong>Print / PDF</strong></td>
+          <td>Dedicated print layout in Reports; <code>Ctrl+P → Save as PDF</code> produces a clean document</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Quick PDF generation without a backend or third-party service</td>
+        </tr>
+        <tr>
+          <td><strong>Session persistence</strong></td>
+          <td>All work (evidence, profiles, tours, reminders) auto-saved to browser storage every 800 ms; restore banner on reload</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Prevents data loss if the browser is accidentally refreshed mid-session</td>
+        </tr>
+        <tr>
+          <td><strong>External audit schedule</strong></td>
+          <td>Country-level ISO 27001 and regulatory audit dates injected into My Tasks and the Portfolio "Next Audit" column</td>
+          <td><span class="pill pill-new">New</span></td>
+          <td>Coordinators see real upcoming deadlines, not placeholder dates</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Section 3 ──────────────────────────────────────── -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div class="section-title">Removed / Replaced Components</div>
+    </div>
+
+    <div class="callout callout-warn">
+      The three components below are still present in the codebase as a reference but are <strong>no longer active</strong> in the dashboard navigation. They were part of the original generic facility monitoring prototype and require a live backend to be useful.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Component</th>
+          <th style="width:25%">Previous Role</th>
+          <th style="width:15%">Status</th>
+          <th style="width:40%">Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Systems.jsx</strong></td>
+          <td>Real-time device health grid (CCTV cameras, card readers, UPS, sensors)</td>
+          <td><span class="pill pill-removed">Not Active</span></td>
+          <td>Device monitoring requires a live backend with real sensor data. The current focus is audit readiness workflows that work fully in-browser without real-time infrastructure. Will be re-activated in a future phase once a device-health API is available.</td>
+        </tr>
+        <tr>
+          <td><strong>Maintenance.jsx</strong></td>
+          <td>Scheduled maintenance check list — mark complete / fail per check</td>
+          <td><span class="pill pill-removed">Not Active</span></td>
+          <td>Maintenance scheduling has been absorbed into the Controls and My Tasks workflow. The underlying check data is still generated and used by the Overview and Reports sections.</td>
+        </tr>
+        <tr>
+          <td><strong>Visitors.jsx</strong></td>
+          <td>Visitor check-in / check-out log and pre-registration form</td>
+          <td><span class="pill pill-removed">Not Active</span></td>
+          <td>Visitor management is an operational function separate from audit readiness. The data is still generated for the Overview visitor snapshot widget. Can be re-activated when connected to a real visitor log backend.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Section 4 ──────────────────────────────────────── -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div class="section-title">Data Layer Changes</div>
+    </div>
+    <p class="section-desc">The data architecture has been significantly extended to support the audit framework. These changes are internal but affect how the application handles office data and control applicability.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Item</th>
+          <th style="width:30%" class="col-prev">Previous</th>
+          <th style="width:48%" class="col-curr">Current</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>LOCATIONS</strong></td>
+          <td class="col-prev">8 entries, short IDs (<code>waw</code>, <code>kra</code>, <code>kyiv</code>…)</td>
+          <td class="col-curr"><strong>141 entries</strong>, slug IDs (<code>poland-warsaw</code>, <code>ukraine-kyiv-1</code>…), with full address, office class, and IANA timezone per entry</td>
+        </tr>
+        <tr>
+          <td><strong>SYSTEMS</strong></td>
+          <td class="col-prev">8 device system categories<br><small>(cctv, alarms, emergency, fire, doors…)</small></td>
+          <td class="col-curr">8 <strong>control domain</strong> categories aligned with the control library<br><small>(perimeter, access, cctv, assets, infrastructure, hse, vendor, governance)</small></td>
+        </tr>
+        <tr>
+          <td><strong>CONTROLS</strong></td>
+          <td class="col-prev">Not present</td>
+          <td class="col-curr">85 controls from <em>Revised_Control_Library.xlsx</em> — each with control number, domain, description, frequency, class applicability (M / O / N/A / —), and scope</td>
+        </tr>
+        <tr>
+          <td><strong>TOUR_PHASES</strong></td>
+          <td class="col-prev">Not present</td>
+          <td class="col-curr">7 tour phases, 39 walkthrough items — each referencing a control number and describing what "good looks like"</td>
+        </tr>
+        <tr>
+          <td><strong>Compliance numbers</strong></td>
+          <td class="col-prev">91%, 78 completed, 4 failed, 4 overdue</td>
+          <td class="col-curr">85%, 73 completed, 5 failed, 8 overdue — reflects a more realistic audit-readiness pattern with typical gaps</td>
+        </tr>
+        <tr>
+          <td><strong>New helper functions</strong></td>
+          <td class="col-prev">None</td>
+          <td class="col-curr"><code>resolveApplicability()</code>, <code>evidenceExpiry()</code>, <code>expiryInfo()</code>, <code>ROLE_TABS</code>, <code>PROFILE_DEFAULTS</code>, <code>DOMAIN_EVIDENCE_GUIDE</code></td>
+        </tr>
+        <tr>
+          <td><strong>Dependencies added</strong></td>
+          <td class="col-prev">React + Vite only</td>
+          <td class="col-curr"><code>docx</code> (Word document generation) + <code>mammoth</code> (DOCX → text extraction for AI evidence upload)</td>
+        </tr>
+        <tr>
+          <td><strong>Scheduled checks</strong></td>
+          <td class="col-prev">24 records, generic system labels</td>
+          <td class="col-curr">32 records, each linked to a control number (<code>controlRef</code>) across all 8 domains</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Section 5 ──────────────────────────────────────── -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div class="section-title">Planned for Future Implementation</div>
+    </div>
+    <p class="section-desc">The following items are documented in the technical roadmap but not yet implemented. They require either a backend service or a dedicated development sprint to complete.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%">Item</th>
+          <th style="width:12%">Priority</th>
+          <th style="width:60%">Description &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Authentication / SSO</strong></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>No login or role-based access control currently. Must be implemented before production deployment. Recommended approach: EPAM SSO / OIDC integration, Bearer token injection, route guard in App.jsx.</td>
+        </tr>
+        <tr>
+          <td><strong>Backend persistence</strong></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>All data (evidence, profiles, tours, reminders) currently lives in browser session storage — cleared when the tab closes. A REST API and database are required for multi-user, cross-device access. API endpoint design is already documented in the technical spec.</td>
+        </tr>
+        <tr>
+          <td><strong>File attachment storage</strong></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>Evidence attachments are stored as data URLs in browser session only. A production backend would store blobs (Azure Blob Storage / S3) and return permanent URLs. Required for auditor-to-auditor handover of evidence files.</td>
+        </tr>
+        <tr>
+          <td><strong>TypeScript migration</strong></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>The project is currently plain JSX. Migrating to TypeScript is recommended before backend integration to catch type errors at the API boundary. Estimated effort: rename files + add type definitions for all data shapes already defined in data.js.</td>
+        </tr>
+        <tr>
+          <td><strong>Real-time device monitoring</strong></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>The legacy Systems.jsx component (device health grid) would be re-activated once a live device-health API is available. Recommended: WebSocket or Server-Sent Events for alerts and device status updates.</td>
+        </tr>
+        <tr>
+          <td><strong>ITSM integration</strong></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>ServiceNow / Jira Service Management integration for evidence tracking and corrective action (CAPA) workflow. Currently not started. Would allow audit findings to flow directly into incident management pipelines.</td>
+        </tr>
+        <tr>
+          <td><strong>Visitor management (re-activation)</strong></td>
+          <td><span class="pill pill-low">Low</span></td>
+          <td>Visitors.jsx can be re-enabled once connected to a real visitor log backend. The component and data shapes are complete and ready to wire up.</td>
+        </tr>
+        <tr>
+          <td><strong>Timezone display</strong></td>
+          <td><span class="pill pill-low">Low</span></td>
+          <td>The Header clock currently shows the user's browser timezone. It should show the selected office's local time using the <code>tz</code> field already present in the LOCATIONS data.</td>
+        </tr>
+        <tr>
+          <td><strong>Accessibility improvements</strong></td>
+          <td><span class="pill pill-low">Low</span></td>
+          <td>Icons are aria-hidden and navigation has aria-labels. Full keyboard navigation and ARIA roles for dropdowns and expanded rows are needed before enterprise-wide deployment.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Section 6 ──────────────────────────────────────── -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div class="section-title">Key Message for Management</div>
+    </div>
+
+    <div class="callout callout-key">
+      <strong>The dashboard has moved from a generic facility monitoring prototype to a purpose-built audit readiness tool.</strong><br><br>
+      Local Security Coordinators can now walk through all 85 controls, attach evidence documents, run guided office tours that auto-populate the audit record, and export a ready-to-submit Word assessment report — all in-browser with no backend dependency. Regional managers can view the readiness status of all 141 EPAM offices in one searchable table and export it as a CSV.
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span style="color:#22c55e;font-size:18px;">✓</span> What works today
+        </div>
+        <div class="feature-card-body">Full 85-control audit framework · Evidence recording with file attachments · Guided office tour with 39-item checklist · AI-assisted evidence extraction · DOCX / CSV / PDF export · 141-office portfolio view · My Tasks with auto-generated to-dos · Session auto-save</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span style="color:#f59e0b;font-size:18px;">⏳</span> What requires a backend
+        </div>
+        <div class="feature-card-body">Multi-user persistence · File storage in cloud (Azure Blob / S3) · Authentication / SSO · Real-time device monitoring · ITSM integration (ServiceNow / Jira) · Visitor management log</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span style="color:#3b82f6;font-size:18px;">→</span> Recommended next step
+        </div>
+        <div class="feature-card-body">Run a pilot with 3–5 Local Security Coordinators using the current in-browser demo to validate the workflow and gather feedback before committing to backend development scope.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    EPAM Physical Security Dashboard · Audit Readiness Framework Initiative · June 2026<br>
+    Generated from <code>DOCUMENTATION.md</code> and <code>DASHBOARD_GUIDE.md</code> · For internal review only
+  </div>
+
+</div><!-- /page-wrap -->
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+
+</body>
+</html>
